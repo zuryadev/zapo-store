@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { Icon } from "./Icons";
+import { LoadingSpinner } from "./LoadingSpinner";
 
 export function ContactForm() {
   const [busy, setBusy] = useState(false);
@@ -63,7 +64,17 @@ export function ContactForm() {
       {error && <div className="form-error full" role="alert">{error}</div>}
       <div className="field full">
         <button className="btn btn-primary" type="submit" disabled={busy}>
-          {busy ? "Sending…" : "Send message"} {!busy && <Icon name="arrow" size={16} />}
+          {busy ? (
+            <>
+              <LoadingSpinner />
+              <span>Sending…</span>
+            </>
+          ) : (
+            <>
+              <span>Send message</span>
+              <Icon name="arrow" size={16} />
+            </>
+          )}
         </button>
       </div>
     </form>

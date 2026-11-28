@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { BrandLogo } from "./BrandLogo";
 import { Icon } from "./Icons";
+import { LoadingSpinner } from "./LoadingSpinner";
 import { safeReturnPath } from "@/lib/return-path";
 
 type Mode = "signin" | "signup";
@@ -120,8 +121,17 @@ export function LoginForm({ next = "/" }: { next?: string }) {
 
           <div className="field full">
             <button className="btn btn-primary btn-block" type="submit" disabled={busy}>
-              {busy ? "Please wait…" : mode === "signin" ? "Sign in" : "Create account"}
-              {!busy && <Icon name="arrow" size={16} />}
+              {busy ? (
+                <>
+                  <LoadingSpinner />
+                  <span>Please wait…</span>
+                </>
+              ) : (
+                <>
+                  <span>{mode === "signin" ? "Sign in" : "Create account"}</span>
+                  <Icon name="arrow" size={16} />
+                </>
+              )}
             </button>
           </div>
         </form>

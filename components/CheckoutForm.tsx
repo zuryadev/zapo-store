@@ -7,6 +7,7 @@ import { usePincodeAutofill, type PincodeStatus } from "@/lib/usePincodeAutofill
 import type { PincodeLookup } from "@/lib/pincode";
 import type { Product, User } from "@/lib/types";
 import { Icon } from "./Icons";
+import { LoadingSpinner } from "./LoadingSpinner";
 import { ProductArt } from "./ProductArt";
 
 type RazorpayOptions = {
@@ -200,7 +201,10 @@ export function CheckoutForm({
             <div className="field">
               <label className="label" htmlFor="checkout-pin">Pincode</label>
               <input id="checkout-pin" className="input" required inputMode="numeric" pattern="6[789][0-9]{4}" title="Enter a Kerala PIN code" autoComplete="postal-code" value={address.pincode} onChange={(e) => setAddress({ ...address, pincode: e.target.value })} />
-              <span className="pin-status" data-state={pinStatus}>{pinMessage[pinStatus]}</span>
+              <span className="pin-status" data-state={pinStatus}>
+                {pinStatus === "loading" && <LoadingSpinner className="pin-spinner" />}
+                {pinMessage[pinStatus]}
+              </span>
             </div>
             <div className="field">
               <label className="label" htmlFor="checkout-city">City</label>
@@ -221,7 +225,17 @@ export function CheckoutForm({
           {error && <div className="form-error" style={{ marginTop: 14 }} role="alert">{error}</div>}
 
           <button className="btn btn-primary btn-block" type="submit" disabled={busy} style={{ marginTop: 18 }}>
-            {busy ? "Processing…" : `Pay ${formatINR(total)}`} {!busy && <Icon name="arrow" size={16} />}
+            {busy ? (
+              <>
+                <LoadingSpinner />
+                <span>Processing…</span>
+              </>
+            ) : (
+              <>
+                <span>Pay {formatINR(total)}</span>
+                <Icon name="arrow" size={16} />
+              </>
+            )}
           </button>
         </div>
       </div>

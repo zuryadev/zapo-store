@@ -1040,6 +1040,14 @@ textarea.input {
   color: var(--violet-soft);
 }
 
+.pin-spinner {
+  width: 10px;
+  height: 10px;
+  margin-right: 7px;
+  border-width: 1.5px;
+  vertical-align: -1px;
+}
+
 .pin-status[data-state="found"] {
   color: #bbf7d0;
 }
@@ -1509,5 +1517,14 @@ textarea.input {
     filter: none !important;
     transform: none !important;
     will-change: auto !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site .ui-spinner,
+  .site .route-loading__spinner {
+    animation-name: ui-pulse !important;
+    animation-duration: 1.6s !important;
+    animation-timing-function: ease-in-out !important;
   }
 }

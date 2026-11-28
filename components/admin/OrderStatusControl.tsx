@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { LoadingSpinner } from "../LoadingSpinner";
 
 const statuses = ["placed", "packed", "shipped", "delivered", "cancelled"];
 
@@ -40,7 +41,14 @@ export function OrderStatusControl({ orderId, current }: { orderId: string; curr
           {statuses.map((item) => <option key={item} value={item}>{item}</option>)}
         </select>
         <button className="admin-btn admin-btn-primary" type="button" onClick={save} disabled={busy || status === current}>
-          {busy ? "Saving…" : "Update"}
+          {busy ? (
+            <>
+              <LoadingSpinner />
+              <span>Saving…</span>
+            </>
+          ) : (
+            <span>Update</span>
+          )}
         </button>
       </div>
       {error && <span style={{ color: "#991b1b", fontSize: 12 }}>{error}</span>}

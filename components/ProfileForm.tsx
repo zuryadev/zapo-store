@@ -5,6 +5,7 @@ import { usePincodeAutofill, type PincodeStatus } from "@/lib/usePincodeAutofill
 import type { PincodeLookup } from "@/lib/pincode";
 import type { User } from "@/lib/types";
 import { Icon } from "./Icons";
+import { LoadingSpinner } from "./LoadingSpinner";
 
 type Editable = Pick<
   User,
@@ -119,7 +120,10 @@ export function ProfileForm({ user }: { user: User }) {
           placeholder="Kerala PIN"
           onChange={(e) => update("pincode", e.target.value)}
         />
-        <span className="pin-status" data-state={pinStatus}>{pinMessage[pinStatus]}</span>
+        <span className="pin-status" data-state={pinStatus}>
+          {pinStatus === "loading" && <LoadingSpinner className="pin-spinner" />}
+          {pinMessage[pinStatus]}
+        </span>
       </div>
       {field("address_line1", "Address line 1", true, "House / building / street")}
       {field("address_line2", "Address line 2", true, "Landmark, optional")}
@@ -151,7 +155,17 @@ export function ProfileForm({ user }: { user: User }) {
 
       <div className="field full">
         <button className="btn btn-primary" type="submit" disabled={busy}>
-          {busy ? "Saving…" : "Save changes"} {!busy && <Icon name="check" size={16} />}
+          {busy ? (
+            <>
+              <LoadingSpinner />
+              <span>Saving…</span>
+            </>
+          ) : (
+            <>
+              <span>Save changes</span>
+              <Icon name="check" size={16} />
+            </>
+          )}
         </button>
       </div>
     </form>

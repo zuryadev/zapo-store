@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { BrandLogo } from "./BrandLogo";
+import { LoadingSpinner } from "./LoadingSpinner";
 
 export function AdminLoginForm() {
   const [form, setForm] = useState({ id: "", password: "" });
@@ -48,7 +49,14 @@ export function AdminLoginForm() {
         </div>
         {error && <div className="admin-error" role="alert">{error}</div>}
         <button className="admin-btn admin-btn-primary" type="submit" disabled={busy}>
-          {busy ? "Signing in…" : "Sign in"}
+          {busy ? (
+            <>
+              <LoadingSpinner />
+              <span>Signing in…</span>
+            </>
+          ) : (
+            <span>Sign in</span>
+          )}
         </button>
         <p style={{ margin: "18px 0 0", fontSize: 12 }}>
           <Link href="/login" style={{ color: "#4338ca" }}>Back to store sign in</Link>

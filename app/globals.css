@@ -130,3 +130,65 @@ button {
   border: 2px solid transparent;
   background-clip: padding-box;
 }
+
+@keyframes ui-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes ui-pulse {
+  50% {
+    opacity: 0.35;
+  }
+}
+
+.ui-spinner {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  flex: 0 0 auto;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
+  animation: ui-spin 720ms linear infinite;
+}
+
+.route-loading {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+}
+
+.route-loading__spinner {
+  width: 26px;
+  height: 26px;
+  border-width: 3px;
+}
+
+.site.route-loading {
+  background: #090612;
+  color: #f4effc;
+  font-family: "Sora", sans-serif;
+  font-size: 0.86rem;
+  letter-spacing: -0.01em;
+}
+
+.admin.route-loading {
+  background: #f3f5f9;
+  color: #172033;
+  font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-spinner,
+  .route-loading__spinner {
+    animation-name: ui-pulse !important;
+    animation-duration: 1.6s !important;
+    animation-timing-function: ease-in-out !important;
+  }
+}
