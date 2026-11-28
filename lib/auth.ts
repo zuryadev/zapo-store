@@ -1,4 +1,4 @@
-import { createHash, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, randomBytes, scryptSync, timingSafeEqual } from "node:crypto";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { db } from "./db";
@@ -20,18 +20,53 @@ function hashToken(token: string) {
   return createHash("sha256").update(token).digest("hex");
 }
 
+type SessionPayload = {
+  t: "user" | "admin";
+  s: string;
+  e: number;
+};
+
+function signToken(payload: SessionPayload) {
+  const body = Buffer.from(JSON.stringify(payload)).toString("base64url");
+  const signature = createHmac("sha256", process.env.SESSION_SECRET ?? "").update(body).digest("base64url");
+  return `${body}.${signature}`;
+}
+
+function readSignedToken(token: string): SessionPayload | null {
+  const [body, signature, ...rest] = token.split(".");
+  const secret = process.env.SESSION_SECRET;
+  if (!body || !signature || rest.length || !secret) return null;
+  const expected = createHmac("sha256", secret).update(body).digest();
+  const actual = Buffer.from(signature, "base64url");
+  if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) return null;
+  try {
+    const payload = JSON.parse(Buffer.from(body, "base64url").toString("utf8")) as Partial<SessionPayload>;
+    if ((payload.t !== "user" && payload.t !== "admin") || typeof payload.s !== "string" || typeof payload.e !== "number") return null;
+    if (payload.e <= Date.now()) return null;
+    return payload as SessionPayload;
+  } catch {
+    return null;
+  }
+}
+
 async function startSession(subjectType: "user" | "admin", subjectId: string) {
-  const token = randomBytes(32).toString("base64url");
   const now = new Date();
-  db.prepare(
-    "INSERT INTO sessions (token_hash, subject_type, subject_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
-  ).run(
-    hashToken(token),
-    subjectType,
-    subjectId,
-    now.toISOString(),
-    new Date(now.getTime() + SESSION_MS).toISOString(),
-  );
+  const expiresAt = now.getTime() + SESSION_MS;
+  let token: string;
+  if (process.env.SESSION_SECRET) {
+    token = signToken({ t: subjectType, s: subjectId, e: expiresAt });
+  } else {
+    token = randomBytes(32).toString("base64url");
+    db.prepare(
+      "INSERT INTO sessions (token_hash, subject_type, subject_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
+    ).run(
+      hashToken(token),
+      subjectType,
+      subjectId,
+      now.toISOString(),
+      new Date(expiresAt).toISOString(),
+    );
+  }
   const store = await cookies();
   store.set(subjectType === "user" ? USER_COOKIE : ADMIN_COOKIE, token, {
     httpOnly: true,
@@ -54,6 +89,8 @@ async function readSession(subjectType: "user" | "admin") {
   const store = await cookies();
   const token = store.get(subjectType === "user" ? USER_COOKIE : ADMIN_COOKIE)?.value;
   if (!token) return null;
+  const signed = readSignedToken(token);
+  if (signed) return signed.t === subjectType ? signed.s : null;
   const session = db
     .prepare(
       "SELECT subject_id FROM sessions WHERE token_hash = ? AND subject_type = ? AND expires_at > ?",
