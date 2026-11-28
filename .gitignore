@@ -1,0 +1,16 @@
+node_modules/
+.next/
+out/
+.env
+.env.local
+data/
+*.log
+.DS_Store
+next-env.d.ts
+
+.vercel
+.env*
+!.env.example
+.impeccable/
+.opencode/
+tsconfig.tsbuildinfo
