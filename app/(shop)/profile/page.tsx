@@ -13,7 +13,7 @@ export const metadata = { title: "Profile — Zapo Store" };
 export default async function ProfilePage() {
   const user = await getCurrentUser();
   if (!user) redirect(loginWithNext("/profile"));
-  const orders = getOrdersForUser(user.id);
+  const orders = await getOrdersForUser(user.id);
 
   return (
     <div className="page">

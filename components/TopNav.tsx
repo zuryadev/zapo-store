@@ -20,14 +20,22 @@ export function TopNav({ userName }: { userName?: string }) {
   const [visible, setVisible] = useState(false);
   const signedIn = Boolean(userName);
   const signInHref = `/login?next=${encodeURIComponent(safeReturnPath(pathname))}`;
+  const scrollNav =
+    pathname.startsWith("/products") || pathname === "/about" || pathname === "/contact";
   const navVisible = visible || open;
 
   useEffect(() => {
     let lastY = window.scrollY;
+    setVisible(scrollNav && lastY <= 24);
 
     const onScroll = () => {
       const currentY = window.scrollY;
       const delta = currentY - lastY;
+      if (scrollNav && currentY <= 24) {
+        setVisible(true);
+        lastY = currentY;
+        return;
+      }
       if (Math.abs(delta) < 4) return;
       setVisible(delta < 0);
       lastY = currentY;
@@ -35,7 +43,7 @@ export function TopNav({ userName }: { userName?: string }) {
 
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+  }, [scrollNav]);
 
   return (
     <header className="nav" data-visible={navVisible} aria-hidden={!navVisible}>

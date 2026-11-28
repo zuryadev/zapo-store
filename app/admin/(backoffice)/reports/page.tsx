@@ -13,7 +13,7 @@ export default async function ReportsPage({
   const today = localDateString();
   const from = params.from?.trim() || today.slice(0, 8) + "01";
   const to = params.to?.trim() || today;
-  const orders = getOrdersInRange(from, to);
+  const orders = await getOrdersInRange(from, to);
   const paid = orders.filter((order) => order.payment_status.startsWith("paid"));
   const revenue = paid.reduce((sum, order) => sum + order.total, 0);
   const average = paid.length ? Math.round(revenue / paid.length) : 0;

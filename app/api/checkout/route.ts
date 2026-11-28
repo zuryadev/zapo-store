@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     address?: Record<string, string>;
   };
 
-  const product = body.slug ? getProduct(body.slug) : null;
+  const product = body.slug ? await getProduct(body.slug) : null;
   if (!product) {
     return NextResponse.json({ error: "That kit is no longer available." }, { status: 404 });
   }
@@ -41,12 +41,11 @@ export async function POST(request: Request) {
   const fullAddress = [line1, address.address_line2?.trim() || "", city, district].filter(Boolean).join(", ");
   const provider = razorpayConfigured ? "razorpay" : "demo";
 
-  db.prepare(
+  await db.run(
     `INSERT INTO orders (id, user_id, user_name, user_email, phone, product_slug, product_name,
       quantity, unit_price, total, address, city, pincode, payment_provider, payment_status,
       payment_id, razorpay_order_id, status, created_at, paid_at)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-  ).run(
     id, user.id, user.name, user.email, user.phone, product.slug, product.name,
     quantity, product.price, total, fullAddress, city, pincode, provider,
     provider === "demo" ? "demo_paid" : "pending", null, null, "placed", now,
@@ -54,9 +53,15 @@ export async function POST(request: Request) {
   );
 
   // Keep the profile's delivery address current for the next order.
-  db.prepare(
+  await db.run(
     `UPDATE users SET address_line1 = ?, address_line2 = ?, city = ?, district = ?, pincode = ? WHERE id = ?`,
-  ).run(line1, address.address_line2?.trim() || null, city, district, pincode, user.id);
+    line1,
+    address.address_line2?.trim() || null,
+    city,
+    district,
+    pincode,
+    user.id,
+  );
 
   if (provider === "demo") {
     return NextResponse.json({ mode: "demo", orderId: id });
@@ -68,7 +73,7 @@ export async function POST(request: Request) {
       customer: user.email,
       kit: product.slug,
     });
-    db.prepare("UPDATE orders SET razorpay_order_id = ? WHERE id = ?").run(razorpayOrder.id, id);
+    await db.run("UPDATE orders SET razorpay_order_id = ? WHERE id = ?", razorpayOrder.id, id);
     return NextResponse.json({
       mode: "razorpay",
       orderId: id,
@@ -77,7 +82,7 @@ export async function POST(request: Request) {
       amount: razorpayOrder.amount,
     });
   } catch (error) {
-    db.prepare("DELETE FROM orders WHERE id = ?").run(id);
+    await db.run("DELETE FROM orders WHERE id = ?", id);
     console.error(error);
     return NextResponse.json({ error: "Payment could not be started. Please try again shortly." }, { status: 502 });
   }

@@ -16,56 +16,53 @@ function toProduct(row: ProductRow): Product {
   };
 }
 
-export function getProducts(): Product[] {
-  const rows = db
-    .prepare("SELECT * FROM products ORDER BY sort_order ASC")
-    .all() as ProductRow[];
+export async function getProducts(): Promise<Product[]> {
+  const rows = await db.all<ProductRow>("SELECT * FROM products ORDER BY sort_order ASC");
   return rows.map(toProduct);
 }
 
-export function getProduct(slug: string): Product | null {
-  const row = db.prepare("SELECT * FROM products WHERE slug = ?").get(slug) as
-    | ProductRow
-    | undefined;
+export async function getProduct(slug: string): Promise<Product | null> {
+  const row = await db.get<ProductRow>("SELECT * FROM products WHERE slug = ?", slug);
   return row ? toProduct(row) : null;
 }
 
-export function getOrdersForUser(userId: number): Order[] {
-  return db
-    .prepare("SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC")
-    .all(userId) as Order[];
+export async function getOrdersForUser(userId: number): Promise<Order[]> {
+  return db.all<Order>("SELECT * FROM orders WHERE user_id = ? ORDER BY created_at DESC", userId);
 }
 
-export function getOrder(id: string): Order | null {
-  return (db.prepare("SELECT * FROM orders WHERE id = ?").get(id) as Order | undefined) ?? null;
+export async function getOrder(id: string): Promise<Order | null> {
+  return (await db.get<Order>("SELECT * FROM orders WHERE id = ?", id)) ?? null;
 }
 
-export function getAllOrders(): Order[] {
-  return db.prepare("SELECT * FROM orders ORDER BY created_at DESC").all() as Order[];
+export async function getAllOrders(): Promise<Order[]> {
+  return db.all<Order>("SELECT * FROM orders ORDER BY created_at DESC");
 }
 
-export function getOrdersByDate(date: string): Order[] {
-  return db
-    .prepare("SELECT * FROM orders WHERE substr(created_at, 1, 10) = ? ORDER BY created_at ASC")
-    .all(date) as Order[];
+export async function getOrdersByDate(date: string): Promise<Order[]> {
+  return db.all<Order>(
+    "SELECT * FROM orders WHERE substr(created_at, 1, 10) = ? ORDER BY created_at ASC",
+    date,
+  );
 }
 
-export function getOrdersInRange(from: string, to: string): Order[] {
-  return db
-    .prepare(
-      "SELECT * FROM orders WHERE substr(created_at, 1, 10) >= ? AND substr(created_at, 1, 10) <= ? ORDER BY created_at ASC",
-    )
-    .all(from, to) as Order[];
+export async function getOrdersInRange(from: string, to: string): Promise<Order[]> {
+  return db.all<Order>(
+    "SELECT * FROM orders WHERE substr(created_at, 1, 10) >= ? AND substr(created_at, 1, 10) <= ? ORDER BY created_at ASC",
+    from,
+    to,
+  );
 }
 
-export function getOrderCounts() {
-  const rows = db
-    .prepare(
-      `SELECT status, COUNT(*) AS count, COALESCE(SUM(total), 0) AS amount
-       FROM orders GROUP BY status`,
-    )
-    .all() as { status: string; count: number; amount: number }[];
-  return rows;
+export async function getOrderCounts() {
+  const rows = await db.all<{ status: string; count: number; amount: number }>(
+    `SELECT status, COUNT(*) AS count, COALESCE(SUM(total), 0) AS amount
+     FROM orders GROUP BY status`,
+  );
+  return rows.map((row) => ({
+    status: row.status,
+    count: Number(row.count),
+    amount: Number(row.amount),
+  }));
 }
 
 // Calendar-day strings are produced in the server's local timezone (Asia/Kolkata in deployment).

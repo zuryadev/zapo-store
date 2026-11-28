@@ -10,7 +10,7 @@ export const metadata = { title: "Order detail — Zapo admin" };
 
 export default async function AdminOrderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const order = getOrder(id);
+  const order = await getOrder(id);
   if (!order) notFound();
 
   return (

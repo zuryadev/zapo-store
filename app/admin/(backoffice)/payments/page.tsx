@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Payments — Zapo admin" };
 
 export default async function PaymentsPage() {
-  const orders = getAllOrders();
+  const orders = await getAllOrders();
   const collected = orders.filter((o) => o.payment_status.startsWith("paid")).reduce((sum, o) => sum + o.total, 0);
   const pending = orders.filter((o) => o.payment_status === "pending");
 

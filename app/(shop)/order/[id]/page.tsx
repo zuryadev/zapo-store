@@ -13,7 +13,7 @@ export default async function OrderPage({ params }: { params: Promise<{ id: stri
   const { id } = await params;
   const user = await getCurrentUser();
   if (!user) redirect(loginWithNext(`/order/${encodeURIComponent(id)}`));
-  const order = getOrder(id);
+  const order = await getOrder(id);
   if (!order || order.user_id !== user.id) notFound();
 
   const paid = order.payment_status.startsWith("paid");

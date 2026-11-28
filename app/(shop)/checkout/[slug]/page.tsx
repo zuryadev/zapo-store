@@ -10,7 +10,7 @@ export const metadata = { title: "Checkout — Zapo Store" };
 
 export default async function CheckoutPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = getProduct(slug);
+  const product = await getProduct(slug);
   if (!product) notFound();
 
   const user = await getCurrentUser();

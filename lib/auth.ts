@@ -57,9 +57,8 @@ async function startSession(subjectType: "user" | "admin", subjectId: string) {
     token = signToken({ t: subjectType, s: subjectId, e: expiresAt });
   } else {
     token = randomBytes(32).toString("base64url");
-    db.prepare(
+    await db.run(
       "INSERT INTO sessions (token_hash, subject_type, subject_id, created_at, expires_at) VALUES (?, ?, ?, ?, ?)",
-    ).run(
       hashToken(token),
       subjectType,
       subjectId,
@@ -91,27 +90,28 @@ async function readSession(subjectType: "user" | "admin") {
   if (!token) return null;
   const signed = readSignedToken(token);
   if (signed) return signed.t === subjectType ? signed.s : null;
-  const session = db
-    .prepare(
-      "SELECT subject_id FROM sessions WHERE token_hash = ? AND subject_type = ? AND expires_at > ?",
-    )
-    .get(hashToken(token), subjectType, new Date().toISOString()) as { subject_id: string } | undefined;
+  const session = await db.get<{ subject_id: string }>(
+    "SELECT subject_id FROM sessions WHERE token_hash = ? AND subject_type = ? AND expires_at > ?",
+    hashToken(token),
+    subjectType,
+    new Date().toISOString(),
+  );
   return session?.subject_id ?? null;
 }
 
 export async function getCurrentUser(): Promise<User | null> {
   const id = await readSession("user");
   if (!id) return null;
-  const row = db.prepare("SELECT * FROM users WHERE id = ?").get(id) as User | undefined;
+  const userId = Number(id);
+  if (!Number.isInteger(userId)) return null;
+  const row = await db.get<User>("SELECT * FROM users WHERE id = ?", userId);
   return row ? { ...row } : null;
 }
 
 export async function getCurrentAdmin() {
   const id = await readSession("admin");
   if (!id) return null;
-  return (
-    (db.prepare("SELECT id FROM admins WHERE id = ?").get(id) as { id: string } | undefined) ?? null
-  );
+  return (await db.get<{ id: string }>("SELECT id FROM admins WHERE id = ?", id)) ?? null;
 }
 
 export async function requireUser() {
@@ -130,9 +130,8 @@ export async function clearSessions() {
   const store = await cookies();
   const userToken = store.get(USER_COOKIE)?.value;
   const adminToken = store.get(ADMIN_COOKIE)?.value;
-  const remove = db.prepare("DELETE FROM sessions WHERE token_hash = ?");
-  if (userToken) remove.run(hashToken(userToken));
-  if (adminToken) remove.run(hashToken(adminToken));
+  if (userToken) await db.run("DELETE FROM sessions WHERE token_hash = ?", hashToken(userToken));
+  if (adminToken) await db.run("DELETE FROM sessions WHERE token_hash = ?", hashToken(adminToken));
   store.delete(USER_COOKIE);
   store.delete(ADMIN_COOKIE);
 }

@@ -1,4 +1,3 @@
-import { BrandLogo } from "@/components/BrandLogo";
 import { ContactForm } from "@/components/ContactForm";
 import { Icon } from "@/components/Icons";
 
@@ -7,12 +6,9 @@ export const metadata = { title: "Contact — Zapo Store" };
 export default function ContactPage() {
   return (
     <div className="page">
-      <div className="page-head page-head-branded" data-reveal="fade">
-        <BrandLogo className="brand-emblem" alt="Zapo Store logo" size={96} />
-        <div>
-          <h1><span className="title-accent">Contact</span></h1>
-          <p>Questions about a kit or an order? Send us a note.</p>
-        </div>
+      <div className="page-head" data-reveal="fade">
+        <h1><span className="title-accent">Contact</span></h1>
+        <p>Questions about a kit or an order? Send us a note.</p>
       </div>
       <div className="stack">
         <div className="glass panel" data-reveal="up">

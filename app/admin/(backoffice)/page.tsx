@@ -14,7 +14,7 @@ export default async function AdminOrdersPage({
 }) {
   const params = await searchParams;
   const date = params.date?.trim() || "";
-  const orders = date ? getOrdersByDate(date) : getAllOrders();
+  const orders = date ? await getOrdersByDate(date) : await getAllOrders();
   const paid = orders.filter((order) => order.payment_status.startsWith("paid"));
   const pending = orders.filter((order) => order.payment_status === "pending");
   const revenue = paid.reduce((sum, order) => sum + order.total, 0);

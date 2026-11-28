@@ -12,7 +12,7 @@ export default async function PrintPage({
 }) {
   const params = await searchParams;
   const date = params.date?.trim() || localDateString();
-  const orders = getOrdersByDate(date);
+  const orders = await getOrdersByDate(date);
 
   return (
     <>

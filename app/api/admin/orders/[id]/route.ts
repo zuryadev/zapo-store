@@ -13,8 +13,12 @@ export async function PATCH(request: Request, { params }: { params: Promise<{ id
   if (!body.status || !allowed.has(body.status)) {
     return NextResponse.json({ error: "Unknown status." }, { status: 400 });
   }
-  const result = db.prepare("UPDATE orders SET status = ? WHERE id = ?").run(body.status, id);
-  if (!result.changes) {
+  const updated = await db.get<{ id: string }>(
+    "UPDATE orders SET status = ? WHERE id = ? RETURNING id",
+    body.status,
+    id,
+  );
+  if (!updated) {
     return NextResponse.json({ error: "Order not found." }, { status: 404 });
   }
   return NextResponse.json({ ok: true });

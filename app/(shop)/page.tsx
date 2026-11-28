@@ -3,8 +3,8 @@ import { getProducts } from "@/lib/store";
 
 export const dynamic = "force-dynamic";
 
-export default function HomePage() {
-  const products = getProducts();
+export default async function HomePage() {
+  const products = await getProducts();
   const featured = products.find((product) => product.featured) ?? products[0];
   const description = "Project-ready robotics kits for Kerala makers. Pick a build, see every part inside, and get it delivered.";
 

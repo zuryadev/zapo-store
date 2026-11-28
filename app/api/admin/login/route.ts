@@ -9,9 +9,10 @@ export async function POST(request: Request) {
   const id = body.id?.trim() ?? "";
   const password = body.password ?? "";
 
-  const admin = db
-    .prepare("SELECT id, password_hash FROM admins WHERE id = ?")
-    .get(id) as { id: string; password_hash: string } | undefined;
+  const admin = await db.get<{ id: string; password_hash: string }>(
+    "SELECT id, password_hash FROM admins WHERE id = ?",
+    id,
+  );
 
   if (!admin || !verifyPassword(password, admin.password_hash)) {
     return NextResponse.json({ error: "Admin ID or password is incorrect." }, { status: 401 });

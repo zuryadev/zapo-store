@@ -10,7 +10,7 @@ export async function POST(request: Request) {
   if (token) {
     const { createHash } = await import("node:crypto");
     const hash = createHash("sha256").update(token).digest("hex");
-    db.prepare("DELETE FROM sessions WHERE token_hash = ?").run(hash);
+    await db.run("DELETE FROM sessions WHERE token_hash = ?", hash);
   }
   store.delete("zapo_admin");
   return NextResponse.redirect(new URL("/admin/login", request.url), { status: 303 });

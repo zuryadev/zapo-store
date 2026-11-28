@@ -16,9 +16,14 @@ export async function POST(request: Request) {
   }
 
   const user = await getCurrentUser();
-  db.prepare(
+  await db.run(
     "INSERT INTO contacts (user_id, name, email, message, created_at) VALUES (?, ?, ?, ?, ?)",
-  ).run(user?.id ?? null, name, email, message, new Date().toISOString());
+    user?.id ?? null,
+    name,
+    email,
+    message,
+    new Date().toISOString(),
+  );
 
   return NextResponse.json({ ok: true });
 }

@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 export const metadata = { title: "Billing — Zapo admin" };
 
 export default async function BillingPage() {
-  const orders = getAllOrders();
+  const orders = await getAllOrders();
   const months = new Map<string, number>();
   for (const order of orders) {
     if (!order.payment_status.startsWith("paid")) continue;

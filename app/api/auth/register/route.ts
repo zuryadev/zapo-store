@@ -26,18 +26,23 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Password must be at least 8 characters." }, { status: 400 });
   }
 
-  const existing = db.prepare("SELECT id FROM users WHERE email = ?").get(email);
+  const existing = await db.get<{ id: number }>("SELECT id FROM users WHERE email = ?", email);
   if (existing) {
     return NextResponse.json({ error: "An account with this email already exists. Sign in instead." }, { status: 409 });
   }
 
-  const result = db
-    .prepare(
-      `INSERT INTO users (email, password_hash, name, username, phone, created_at)
-       VALUES (?, ?, ?, ?, ?, ?)`,
-    )
-    .run(email, hashPassword(password), name, username, phone, new Date().toISOString());
+  const created = await db.get<{ id: number }>(
+    `INSERT INTO users (email, password_hash, name, username, phone, created_at)
+     VALUES (?, ?, ?, ?, ?, ?)
+     RETURNING id`,
+    email,
+    hashPassword(password),
+    name,
+    username,
+    phone,
+    new Date().toISOString(),
+  );
 
-  await startUserSession(Number(result.lastInsertRowid));
+  await startUserSession(Number(created?.id));
   return NextResponse.json({ ok: true });
 }

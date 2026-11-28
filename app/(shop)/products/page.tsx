@@ -4,7 +4,8 @@ import { getProducts } from "@/lib/store";
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Project kits — Zapo Store" };
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  const products = await getProducts();
   return (
     <div className="page">
       <div className="page-head" data-reveal="fade" data-title-tone="violet">
@@ -12,7 +13,7 @@ export default function ProductsPage() {
         <p>Choose a build. Every kit lists exactly what arrives in the box.</p>
       </div>
       <div className="stack">
-        <ProductExplorer products={getProducts()} />
+        <ProductExplorer products={products} />
       </div>
     </div>
   );

@@ -23,15 +23,18 @@ export async function PATCH(request: Request) {
     return NextResponse.json({ error: "Pincode must be a valid Kerala PIN (67xxxx, 68xxxx or 69xxxx)." }, { status: 400 });
   }
 
-  const duplicate = db.prepare("SELECT id FROM users WHERE username = ? AND id != ?").get(username, user.id);
+  const duplicate = await db.get<{ id: number }>(
+    "SELECT id FROM users WHERE username = ? AND id != ?",
+    username,
+    user.id,
+  );
   if (duplicate) {
     return NextResponse.json({ error: "That username is already taken." }, { status: 409 });
   }
 
-  db.prepare(
+  await db.run(
     `UPDATE users SET name = ?, username = ?, alt_phone = ?, address_line1 = ?, address_line2 = ?,
      city = ?, district = ?, pincode = ? WHERE id = ?`,
-  ).run(
     name,
     username,
     altPhone || null,

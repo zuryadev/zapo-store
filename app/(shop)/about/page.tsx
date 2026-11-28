@@ -1,16 +1,11 @@
-import { BrandLogo } from "@/components/BrandLogo";
-
 export const metadata = { title: "About — Zapo Store" };
 
 export default function AboutPage() {
   return (
     <div className="page">
-      <div className="page-head page-head-branded" data-reveal="fade">
-        <BrandLogo className="brand-emblem" alt="Zapo Store logo" size={96} />
-        <div>
-          <h1><span className="title-accent">About</span> Zapo Store</h1>
-          <p>We put together robotics kits that end in a working project, not a box of loose parts.</p>
-        </div>
+      <div className="page-head" data-reveal="fade">
+        <h1><span className="title-accent">About</span> Zapo Store</h1>
+        <p>We put together robotics kits that end in a working project, not a box of loose parts.</p>
       </div>
       <div className="stack">
         <div className="glass panel" data-reveal="up">
